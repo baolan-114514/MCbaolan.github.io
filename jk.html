@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MC客户端(by baolan)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mc: {
+                            dark: '#1a1a1a',
+                            stone: '#4a4a4a',
+                            grass: '#5B9B35',
+                            gold: '#FFD700',
+                            light: '#E0E0E0'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow { text-shadow: 2px 2px 0 #000; }
+            .mc-border {
+                border: 2px solid #4a4a4a;
+                box-shadow: inset 2px 2px 0 #6a6a6a, inset -2px -2px 0 #2a2a2a;
+            }
+            .mc-button {
+                @apply bg-mc-stone text-white py-2 px-4 mc-border hover:bg-mc-grass transition-colors;
+            }
+        }
+    </style>
+</head>
+<body class="bg-mc-dark text-mc-light min-h-screen">
+    <!-- 加载界面 -->
+    <div id="loading-screen" class="fixed inset-0 bg-mc-dark flex flex-col items-center justify-center z-50">
+        <h1 class="text-[clamp(2rem,5vw,4rem)] font-minecraft text-mc-gold text-shadow mb-8">MC客户端(by baolan)</h1>
+        <div class="w-64 h-4 bg-mc-stone mc-border overflow-hidden">
+            <div id="progress-bar" class="h-full bg-mc-grass w-0 transition-all duration-2000"></div>
+        </div>
+        <p id="loading-text" class="mt-4 font-minecraft text-lg">Loading...</p>
+    </div>
+
+    <!-- 登录界面 -->
+    <div id="login-container" class="hidden container mx-auto p-4 max-w-md">
+        <div class="bg-mc-dark/80 mc-border p-6 rounded">
+            <h2 class="text-xl text-mc-gold mb-4 text-center">用户登录 / 注册</h2>
+            <div id="login-form" class="space-y-4">
+                <div>
+                    <label class="block mb-1">用户名</label>
+                    <input id="login-username" type="text" class="w-full bg-black/70 border border-mc-stone p-2 rounded">
+                </div>
+                <div>
+                    <label class="block mb-1">密码</label>
+                    <input id="login-password" type="password" class="w-full bg-black/70 border border-mc-stone p-2 rounded">
+                </div>
+                <div class="flex gap-2">
+                    <button id="login-btn" class="mc-button flex-1">登录</button>
+                    <button id="go-register-btn" class="mc-button flex-1">注册</button>
+                </div>
+            </div>
+            <div id="register-form" class="hidden space-y-4">
+                <div>
+                    <label class="block mb-1">用户名</label>
+                    <input id="register-username" type="text" class="w-full bg-black/70 border border-mc-stone p-2 rounded">
+                </div>
+                <div>
+                    <label class="block mb-1">密码</label>
+                    <input id="register-password" type="password" class="w-full bg-black/70 border border-mc-stone p-2 rounded">
+                </div>
+                <div>
+                    <label class="block mb-1">确认密码</label>
+                    <input id="register-confirm" type="password" class="w-full bg-black/70 border border-mc-stone p-2 rounded">
+                </div>
+                <div class="flex items-center">
+                    <input id="agree-terms" type="checkbox" class="mr-2">
+                    <label>我已阅读并同意用户协议</label>
+                </div>
+                <div class="flex gap-2">
+                    <button id="register-btn" class="mc-button flex-1">完成注册</button>
+                    <button id="back-login-btn" class="mc-button flex-1">返回登录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 工具集主界面 -->
+    <div id="tool-container" class="hidden container mx-auto p-4">
+        <header class="mb-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-minecraft text-mc-gold text-shadow">MC客户端(by baolan)</h1>
+            <div class="flex gap-2 flex-wrap items-center">
+                <div class="flex items-center gap-2">
+                    <label class="text-mc-grass">版本选择:</label>
+                    <select id="vanilla-version" class="bg-black/70 border border-mc-stone p-2 rounded text-white">
+                        <option value="vanilla_1.15">vanilla_1.15</option>
+                        <option value="vanilla_1.16">vanilla_1.16</option>
+                        <option value="vanilla_1.17.0">vanilla_1.17.0</option>
+                        <option value="vanilla_1.18.0">vanilla_1.18.0</option>
+                        <option value="vanilla_1.19.0">vanilla_1.19.0</option>
+                        <option value="vanilla_1.20.0">vanilla_1.20.0</option>
+                        <option value="vanilla_1.21.0">vanilla_1.21.0</option>
+                        <option value="vanilla_1.16.100">vanilla_1.16.100</option>
+                        <option value="vanilla_1.16.200">vanilla_1.16.200</option>
+                        <option value="vanilla_1.16.210">vanilla_1.16.210</option>
+                        <option value="vanilla_1.16.220">vanilla_1.16.220</option>
+                        <option value="vanilla_1.17.10">vanilla_1.17.10</option>
+                        <option value="vanilla_1.17.20">vanilla_1.17.20</option>
+                        <option value="vanilla_1.17.30">vanilla_1.17.30</option>
+                        <option value="vanilla_1.17.40">vanilla_1.17.40</option>
+                        <option value="vanilla_1.18.10">vanilla_1.18.10</option>
+                        <option value="vanilla_1.18.20">vanilla_1.18.20</option>
+                        <option value="vanilla_1.18.30">vanilla_1.18.30</option>
+                        <option value="vanilla_1.19.10--80">vanilla_1.19.10--80</option>
+                        <option value="vanilla_1.20.10--80">vanilla_1.20.10--80</option>
+                    </select>
+                </div>
+                <button id="source-query-btn" class="mc-button flex items-center gap-2">
+                    <i class="fa fa-code"></i> 源码查询
+                </button>
+                <button id="html-generator-btn" class="mc-button flex items-center gap-2">
+                    <i class="fa fa-html5"></i> HTML生成器
+                </button>
+                <button id="logout-btn" class="mc-button flex items-center gap-2">
+                    <i class="fa fa-sign-out"></i> 退出登录
+                </button>
+            </div>
+        </header>
+
+        <!-- 6大核心工具 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            <div class="bg-mc-dark/80 mc-border p-4 rounded">
+                <h3 class="text-mc-grass mb-2">manifest.json 生成</h3>
+                <textarea id="manifest-output" class="w-full h-32 bg-black/70 p-2 rounded mb-2"></textarea>
+                <button id="gen-manifest" class="mc-button w-full">生成</button>
+            </div>
+            <div class="bg-mc-dark/80 mc-border p-4 rounded">
+                <h3 class="text-mc-grass mb-2">JSON 校验</h3>
+                <textarea id="validate-input" class="w-full h-32 bg-black/70 p-2 rounded mb-2"></textarea>
+                <div id="validate-result" class="mb-2 p-2 rounded text-center"></div>
+                <button id="validate-json" class="mc-button w-full">校验</button>
+            </div>
+            <div class="bg-mc-dark/80 mc-border p-4 rounded">
+                <h3 class="text-mc-grass mb-2">UUID 生成</h3>
+                <div class="flex gap-2 mb-2">
+                    <input type="number" id="uuid-count" value="1" min="1" class="flex-1 bg-black/70 border border-mc-stone p-2 rounded text-center">
+                    <button id="gen-uuid" class="mc-button flex-1">生成 UUID</button>
+                </div>
+                <div id="uuid-display" class="bg-black/70 p-2 rounded h-32 overflow-y-auto whitespace-pre-wrap"></div>
+            </div>
+            <div class="bg-mc-dark/80 mc-border p-4 rounded">
+                <h3 class="text-mc-grass mb-2">JSON ↔ Cook</h3>
+                <textarea id="cook-input" class="w-full h-32 bg-black/70 p-2 rounded mb-2"></textarea>
+                <div class="flex gap-2">
+                    <button id="to-cook" class="mc-button flex-1">转 Cook</button>
+                    <button id="to-json" class="mc-button flex-1">转 JSON</button>
+                </div>
+            </div>
+            <div class="bg-mc-dark/80 mc-border p-4 rounded">
+                <h3 class="text-mc-grass mb-2">contents.json 生成器</h3>
+                <div class="mb-2">
+                    <div class="flex gap-2 mb-2">
+                        <button id="add-path" class="mc-button flex-1">+ 添加路径</button>
+                        <button id="remove-path" class="mc-button flex-1">- 删除路径</button>
+                    </div>
+                    <div id="path-container">
+                        <input type="text" placeholder="文件路径" class="w-full bg-black/70 border border-mc-stone p-2 rounded mb-2">
+                    </div>
+                </div>
+                <textarea id="contents-output" class="w-full h-24 bg-black/70 p-2 rounded mb-2"></textarea>
+                <button id="gen-contents" class="mc-button w-full">生成</button>
+            </div>
+            <div class="bg-mc-dark/80 mc-border p-4 rounded">
+                <h3 class="text-mc-grass mb-2">其他工具</h3>
+                <div class="space-y-2">
+                    <button class="mc-button w-full">工具 A</button>
+                    <button class="mc-button w-full">工具 B</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 对话生成器 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="lg:col-span-2 bg-mc-dark/80 mc-border p-4 rounded">
+                <h2 class="text-xl text-mc-grass mb-4">AI 对话生成器</h2>
+                <div id="chat-messages" class="h-[400px] overflow-y-auto mb-4 p-2 bg-black/50 rounded">
+                    <div class="text-gray-400 italic">输入需求，AI 按要求生成代码并显示在右侧</div>
+                </div>
+                <div class="flex gap-2">
+                    <input
+                        type="text"
+                        id="chat-input"
+                        placeholder="输入要求，例如：生成MC物品栏HTML、生成JSON、生成脚本..."
+                        class="flex-1 bg-black/70 border border-mc-stone p-2 rounded text-white focus:outline-none focus:border-mc-grass"
+                    >
+                    <button id="send-btn" class="mc-button">
+                        <i class="fa fa-paper-plane"></i> 发送
+                    </button>
+                </div>
+            </div>
+            <div class="bg-mc-dark/80 mc-border p-4 rounded">
+                <h2 class="text-xl text-mc-grass mb-4 flex justify-between items-center">
+                    <span>生成结果</span>
+                    <button id="copy-btn" class="mc-button text-sm py-1 px-2">
+                        <i class="fa fa-copy"></i> 复制
+                    </button>
+                </h2>
+                <pre id="code-output" class="h-[400px] overflow-y-auto p-2 bg-black/50 rounded text-sm whitespace-pre-wrap">
+// 生成的代码将显示在这里
+                </pre>
+            </div>
+        </div>
+
+        <!-- 统计信息 -->
+        <footer class="mt-8 p-4 bg-mc-dark/80 mc-border rounded text-center text-sm text-gray-400">
+            <p>注册用户：<span id="user-count">0</span> | 总访问：<span id="visit-count">0</span></p>
+            <p>作者：baolan | MC客户端工具集</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 加载界面逻辑
+            const loadingScreen = document.getElementById('loading-screen');
+            const progressBar = document.getElementById('progress-bar');
+            const loadingText = document.getElementById('loading-text');
+            progressBar.style.width = '100%';
+            const loadingTexts = ['Loading assets...', 'Initializing...', 'Connecting...', 'Loaded!'];
+            let textIndex = 0;
+            const textInterval = setInterval(() => {
+                loadingText.textContent = loadingTexts[textIndex];
+                textIndex++;
+                if (textIndex >= loadingTexts.length) clearInterval(textInterval);
+            }, 500);
+
+            // 登录状态自动检测
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const loginContainer = document.getElementById('login-container');
+            const toolContainer = document.getElementById('tool-container');
+            if (isLoggedIn) {
+                setTimeout(() => {
+                    loadingScreen.classList.add('opacity-0', 'pointer-events-none');
+                    loadingScreen.style.transition = 'opacity 0.5s ease';
+                    toolContainer.classList.remove('hidden');
+                }, 2000);
+            } else {
+                setTimeout(() => {
+                    loadingScreen.classList.add('opacity-0', 'pointer-events-none');
+                    loadingScreen.style.transition = 'opacity 0.5s ease';
+                    loginContainer.classList.remove('hidden');
+                }, 2000);
+            }
+
+            // 登录/注册切换
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            document.getElementById('go-register-btn').addEventListener('click', () => {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+            });
+            document.getElementById('back-login-btn').addEventListener('click', () => {
+                registerForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+            });
+
+            // 注册逻辑
+            document.getElementById('register-btn').addEventListener('click', () => {
+                const username = document.getElementById('register-username').value.trim();
+                const password = document.getElementById('register-password').value;
+                const confirm = document.getElementById('register-confirm').value;
+                const agree = document.getElementById('agree-terms').checked;
+                if (!username || !password || !confirm) {
+                    alert('请填写完整信息');
+                    return;
+                }
+                if (password !== confirm) {
+                    alert('两次密码不一致');
+                    return;
+                }
+                if (!agree) {
+                    alert('请同意用户协议');
+                    return;
+                }
+                let users = JSON.parse(localStorage.getItem('users') || '[]');
+                if (users.some(u => u.username === username)) {
+                    alert('用户名已存在');
+                    return;
+                }
+                users.push({ username, password });
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('currentUser', username);
+                alert('注册成功，已自动登录');
+                location.reload();
+            });
+
+            // 登录逻辑
+            document.getElementById('login-btn').addEventListener('click', () => {
+                const username = document.getElementById('login-username').value.trim();
+                const password = document.getElementById('login-password').value;
+                if (!username || !password) {
+                    alert('请输入用户名和密码');
+                    return;
+                }
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const user = users.find(u => u.username === username && u.password === password);
+                if (!user) {
+                    alert('用户名或密码错误');
+                    return;
+                }
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('currentUser', username);
+                location.reload();
+            });
+
+            // 退出登录
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('currentUser');
+                location.reload();
+            });
+
+            // 统计
+            document.getElementById('user-count').textContent = JSON.parse(localStorage.getItem('users') || '[]').length;
+            let visit = parseInt(localStorage.getItem('visitCount') || '0') + 1;
+            localStorage.setItem('visitCount', visit);
+            document.getElementById('visit-count').textContent = visit;
+
+            // 1. manifest.json 生成（版本完全同步）
+            document.getElementById('gen-manifest').addEventListener('click', () => {
+                const version = document.getElementById('vanilla-version').value;
+                const versionParts = version.replace('vanilla_', '').split('.').map(Number);
+                const manifest = {
+                    "format_version": 2,
+                    "header": {
+                        "description": version,
+                        "name": version,
+                        "uuid": crypto.randomUUID(),
+                        "version": versionParts,
+                        "min_engine_version": versionParts
+                    },
+                    "modules": [
+                        {
+                            "description": version,
+                            "type": "resources",
+                            "uuid": crypto.randomUUID(),
+                            "version": [0, 0, 1]
+                        }
+                    ]
+                };
+                document.getElementById('manifest-output').value = JSON.stringify(manifest, null, 2);
+            });
+
+            // 2. JSON 校验（正确/错误分别显示）
+            const validateResult = document.getElementById('validate-result');
+            document.getElementById('validate-json').addEventListener('click', () => {
+                const input = document.getElementById('validate-input').value.trim();
+                if (!input) {
+                    validateResult.textContent = '请输入JSON内容';
+                    validateResult.className = 'mb-2 p-2 rounded text-center bg-red-900/50 text-red-300';
+                    return;
+                }
+                try {
+                    JSON.parse(input);
+                    validateResult.textContent = 'JSON 格式正确 ✅';
+                    validateResult.className = 'mb-2 p-2 rounded text-center bg-green-900/50 text-green-300';
+                } catch (e) {
+                    validateResult.textContent = `JSON 格式错误 ❌：${e.message}`;
+                    validateResult.className = 'mb-2 p-2 rounded text-center bg-red-900/50 text-red-300';
+                }
+            });
+
+            // 3. UUID 生成（数量可自选）
+            document.getElementById('gen-uuid').addEventListener('click', () => {
+                const count = parseInt(document.getElementById('uuid-count').value) || 1;
+                const validCount = Math.max(1, Math.min(100, count));
+                let uuids = [];
+                for (let i = 0; i < validCount; i++) {
+                    uuids.push(crypto.randomUUID());
+                }
+                document.getElementById('uuid-display').textContent = uuids.join('\n');
+            });
+
+            // 4. JSON ↔ Cook
+            document.getElementById('to-cook').addEventListener('click', () => {
+                const input = document.getElementById('cook-input').value;
+                try {
+                    const obj = JSON.parse(input);
+                    document.getElementById('cook-input').value = JSON.stringify(obj, null, 2).replace(/"/g, '');
+                } catch (e) {
+                    alert('输入不是有效的JSON');
+                }
+            });
+            document.getElementById('to-json').addEventListener('click', () => {
+                const input = document.getElementById('cook-input').value;
+                try {
+                    const obj = eval(`(${input})`);
+                    document.getElementById('cook-input').value = JSON.stringify(obj, null, 2);
+                } catch (e) {
+                    alert('输入不是有效的Cook格式');
+                }
+            });
+
+            // 5. contents.json 生成器（增删路径）
+            document.getElementById('add-path').addEventListener('click', () => {
+                const container = document.getElementById('path-container');
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = '文件路径';
+                input.className = 'w-full bg-black/70 border border-mc-stone p-2 rounded mb-2';
+                container.appendChild(input);
+            });
+            document.getElementById('remove-path').addEventListener('click', () => {
+                const container = document.getElementById('path-container');
+                if (container.children.length > 1) {
+                    container.removeChild(container.lastChild);
+                }
+            });
+            document.getElementById('gen-contents').addEventListener('click', () => {
+                const inputs = document.querySelectorAll('#path-container input');
+                const paths = Array.from(inputs).map(input => ({ path: input.value.trim() })).filter(item => item.path);
+                if (paths.length === 0) {
+                    alert('请至少输入一个路径');
+                    return;
+                }
+                const now = new Date();
+                const timestamp = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 ' +
+                                  now.getHours() + '时' + now.getMinutes() + '分' + now.getSeconds() + '秒';
+                const contents = {
+                    "//": `Stellaris | ${timestamp} | 生于黑暗 追逐黎明`,
+                    "content": paths
+                };
+                document.getElementById('contents-output').value = JSON.stringify(contents, null, 2);
+            });
+
+            // AI 对话生成
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+            const codeOutput = document.getElementById('code-output');
+            const copyBtn = document.getElementById('copy-btn');
+
+            function generateResponse(input) {
+                if (/HTML|页面|html/.test(input)) {
+                    return `<!DOCTYPE html>
+<html>
+<head><title>MC页面</title></head>
+<body style="background:#1a1a1a;color:#fff">
+<h1>MC客户端(by baolan)</h1>
+</body>
+</html>`;
+                } else if (/JSON|json/.test(input)) {
+                    return `{
+"pack_format": 15,
+"description": "MC资源包 by baolan"
+}`;
+                } else if (/物品栏|inventory/.test(input)) {
+                    return `<div class="inv">
+<div class="slot"></div>
+<div class="slot"></div>
+</div>`;
+                } else {
+                    return `// 输入：${input}
+// 支持关键词：HTML / JSON / 物品栏 / 脚本 / UUID`;
+                }
+            }
+
+            function sendMessage() {
+                const input = chatInput.value.trim();
+                if (!input) return;
+                const userMsg = document.createElement('div');
+                userMsg.className = 'bg-mc-grass/20 p-2 rounded mb-2';
+                userMsg.innerHTML = `<strong class="text-mc-gold">你:</strong> ${input}`;
+                chatMessages.appendChild(userMsg);
+                chatInput.value = '';
+                const think = document.createElement('div');
+                think.className = 'bg-gray-800/50 p-2 rounded mb-2 italic text-gray-400';
+                think.textContent = 'AI 正在生成...';
+                chatMessages.appendChild(think);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                setTimeout(() => {
+                    chatMessages.removeChild(think);
+                    const res = generateResponse(input);
+                    const aiMsg = document.createElement('div');
+                    aiMsg.className = 'bg-mc-stone/30 p-2 rounded mb-2';
+                    aiMsg.innerHTML = `<strong class="text-mc-grass">AI:</strong> 已生成，查看右侧`;
+                    chatMessages.appendChild(aiMsg);
+                    codeOutput.textContent = res;
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 800);
+            }
+
+            sendBtn.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keypress', e => e.key === 'Enter' && sendMessage());
+
+            // 复制功能
+            copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(codeOutput.textContent).then(() => {
+                    const ori = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fa fa-check"></i> 已复制';
+                    setTimeout(() => copyBtn.innerHTML = ori, 1500);
+                });
+            });
+
+            // 快捷按钮
+            document.getElementById('source-query-btn').addEventListener('click', () => {
+                chatInput.value = '查询MC客户端核心源码';
+                sendMessage();
+            });
+            document.getElementById('html-generator-btn').addEventListener('click', () => {
+                chatInput.value = '生成MC风格完整HTML页面';
+                sendMessage();
+            });
+        });
+    </script>
+</body>
+</html>
